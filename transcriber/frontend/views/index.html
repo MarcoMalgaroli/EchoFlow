@@ -4,16 +4,16 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Videolesson Transcriber</title>
+    <title>EchoFlow</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="/static/styles/app.css">
 </head>
 
-<body>
+<body data-bs-theme="dark" >
     <nav class="navbar app-nav">
         <div class="container app-nav-inner">
-            <a class="navbar-brand" href="/"><span class="brand-mark">›_</span><span>Videolesson <strong>Transcriber</strong></span></a>
-            <a class="nav-link" href="/transcriptions">Transcriptions <span class="nav-arrow">↗</span></a>
+            <a class="navbar-brand" href="/"><span class="brand-mark">>_</span><span>EchoFlow</span></a>
+            <a class="nav-link" href="/transcriptions">Transcriptions <span class="icon"><svg viewBox="0 0 640 640"><path d="M566.6 342.6C579.1 330.1 579.1 309.8 566.6 297.3L406.6 137.3C394.1 124.8 373.8 124.8 361.3 137.3C348.8 149.8 348.8 170.1 361.3 182.6L466.7 288L96 288C78.3 288 64 302.3 64 320C64 337.7 78.3 352 96 352L466.7 352L361.3 457.4C348.8 469.9 348.8 490.2 361.3 502.7C373.8 515.2 394.1 515.2 406.6 502.7L566.6 342.7z"/></svg></span></a>
         </div>
     </nav>
     <main class="container app-shell">
@@ -21,13 +21,22 @@
             <div>
                 <p class="eyebrow">MEDIA LIBRARY</p>
                 <h1>Video lessons</h1>
-                <p class="page-description">Browse your lesson archive and queue videos for transcription.</p>
+                <p class="page-description">Browse your archive and queue media for transcription.</p>
             </div>
-            <button id="queue-button" class="btn btn-primary" type="button"><span>+</span> Queue selected</button>
+            <button id="queue-button" class="btn btn-primary" type="button">Queue selected <span id="selected-count"></span></button>
         </div>
         <div id="message" class="alert d-none" role="alert"></div>
         <div class="panel">
-            <div class="panel-header"><span class="panel-title">Input /</span><span class="panel-hint">select videos to process</span></div>
+            <div class="panel-header">
+                <span class="panel-title">Input /</span>
+                <span class="panel-hint d-flex gap-3">
+                    <span>CTRL + click &rarr; select all</span>
+                    <span>/</span>
+                    <span>ALT + click &rarr; invert selection</span>
+                    <span>/</span>
+                    <span>SHIFT + click &rarr; expand all</span>
+                </span>
+            </div>
             <div class="panel-body">
                 <div id="folder-tree" class="tree" aria-label="Video folder tree"></div>
             </div>

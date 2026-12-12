@@ -1,6 +1,8 @@
 from pathlib import Path
 import os
 import sysconfig
+from typing import Callable
+from tqdm import tqdm
 
 
 # https://huggingface.co/openai/whisper-large-v3
@@ -46,9 +48,13 @@ def format_timestamp(seconds: float) -> str:
     return f"{hours:02}:{minutes:02}:{whole_seconds:02}.{centiseconds:02}"
 
 
-def transcribe_file(model: WhisperModel, video_path: Path) -> str:
+def transcribe_file(
+    model: WhisperModel,
+    video_path: Path,
+    progress_callback: Callable[[float, float], None] | None = None,
+) -> str:
     """Transcribe one video and return its timestamped text."""
-    segments, _ = model.transcribe(
+    segments, info = model.transcribe(
         str(video_path),
         language=LANGUAGE,
         task="transcribe",
@@ -59,13 +65,36 @@ def transcribe_file(model: WhisperModel, video_path: Path) -> str:
         word_timestamps=False,
     )
 
+    total_duration = round(info.duration or 0.0, 2)
     lines = []
-    for segment in segments:
-        text = segment.text.strip()
-        if text:
-            start = format_timestamp(segment.start)
-            end = format_timestamp(segment.end)
-            lines.append(f"[{start} - {end}] {text}")
+
+    with tqdm(
+        total=total_duration,
+        unit="s",
+        bar_format="{l_bar}{bar}| {n:.1f}/{total:.1f}s [{elapsed}<{remaining}]",
+    ) as pbar:
+        last_pos = 0.0
+        if progress_callback is not None:
+            progress_callback(last_pos, total_duration)
+
+        for segment in segments:
+            text = segment.text.strip()
+            if text:
+                start = format_timestamp(segment.start)
+                end = format_timestamp(segment.end)
+                lines.append(f"[{start} - {end}] {text}")
+            
+            current_pos = min(total_duration, round(segment.end, 2))
+            if current_pos > last_pos:
+                pbar.update(round(current_pos - last_pos, 2))
+                last_pos = current_pos
+                if progress_callback is not None:
+                    progress_callback(last_pos, total_duration)
+
+        if last_pos < total_duration:
+            pbar.update(round(total_duration - last_pos, 2))
+            if progress_callback is not None:
+                progress_callback(total_duration, total_duration)
 
     return "\n".join(lines)
 
@@ -76,11 +105,18 @@ def output_path_for(video_path: Path) -> Path:
     return (OUTPUT_DIR / relative_path).with_suffix(".txt")
 
 
-def transcribe_and_save(model: WhisperModel, video_path: Path) -> Path:
+def transcribe_and_save(
+    model: WhisperModel,
+    video_path: Path,
+    progress_callback: Callable[[float, float], None] | None = None,
+) -> Path:
     """Transcribe a video and save its text in the mirrored output tree."""
     output_path = output_path_for(video_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    output_path.write_text(transcribe_file(model, video_path) + "\n", encoding="utf-8")
+    output_path.write_text(
+        transcribe_file(model, video_path, progress_callback) + "\n",
+        encoding="utf-8",
+    )
     return output_path
 
 

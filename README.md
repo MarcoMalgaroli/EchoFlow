@@ -70,3 +70,7 @@ transcriptions are written to the matching folder under `output/`.
 
 The queue processes one Media at a time and loads the configured faster-whisper
 model lazily when the first queued job starts.
+
+The backend separates HTTP routes and controllers from application services,
+filesystem and queue repositories, and request/domain models under
+`transcriber/backend/`.

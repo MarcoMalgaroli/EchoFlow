@@ -74,3 +74,27 @@ model lazily when the first queued job starts.
 The backend separates HTTP routes and controllers from application services,
 filesystem and queue repositories, and request/domain models under
 `transcriber/backend/`.
+
+## Custom transcription settings
+
+If you want to customize the transcription settings, you can create a `transcription.toml` file inside any folder under `input/`.
+The application will read this file and apply the settings to all transcriptions inside that folder and subfolders.
+Settings files are gerarchical: if a folder does not have a `transcription.toml` file, the application will look recursively for one in its parent folder, and so on, until it reaches the root of the `input/` folder.
+
+This is an example of a `transcription.toml` file:
+
+```toml
+[transcription]
+language = "en"
+initial_prompt = """
+Transcription of educational content in English.
+Maintain technical terminology,
+proper nouns, and foreign words correctly.
+"""
+
+[transcription.options]
+beam_size = 5
+temperature = 0.0
+condition_on_previous_text = true
+vad_filter = true
+```

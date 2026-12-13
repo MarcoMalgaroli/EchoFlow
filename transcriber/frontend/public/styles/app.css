@@ -280,6 +280,7 @@ h1 {
     display: inline-block;
     user-select: none;
     width: 2.3em;
+    min-width: 2.3em;
 }
 
 .tree-status {

@@ -1,5 +1,15 @@
 import argparse
+import logging
 import uvicorn
+
+
+def _filter_successful_requests(record: logging.LogRecord) -> bool:
+    return not (
+        isinstance(record.args, tuple)
+        and record.args
+        and record.args[-1] == 200
+    )
+
 
 parser = argparse.ArgumentParser(
     description="Videolesson transcriber powered by Faster-Whisper"
@@ -28,6 +38,8 @@ args = parser.parse_args()
 
 import os
 os.environ["WHISPER_DEVICE"] = args.device
+
+logging.getLogger("uvicorn.access").addFilter(_filter_successful_requests)
 
 uvicorn.run(
     "transcriber.backend.app:app",

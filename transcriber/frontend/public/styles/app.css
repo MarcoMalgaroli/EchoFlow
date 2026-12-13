@@ -140,6 +140,7 @@ h1 {
     font: 600 1rem "SFMono-Regular", Consolas, monospace;
     letter-spacing: .04em;
     margin: 0;
+    overflow-wrap: anywhere;
 }
 
 .panel-hint {
@@ -212,13 +213,20 @@ h1 {
     display: block;
 }
 
+.tree-folder-duration {
+    font-size: .75rem;
+    text-align: end;
+    flex: 0 0 6em;
+    color: var(--muted);
+}
+
 .tree-children {
     border-left: 1px solid var(--tree-border);
     margin-left: 0.80rem;
     padding-left: 1.45rem;
 }
 
-details:last-child .tree-children {
+.tree details:last-child > .tree-children {
     border-left: 1px solid transparent;
 }
 
@@ -234,6 +242,11 @@ details:last-child .tree-children {
     padding: .45rem .6rem;
     text-align: left;
     width: 100%;
+}
+
+.tree-file.active {
+    background: var(--tree-hover);
+    color: var(--text);
 }
 
 .tree-file input {
@@ -276,19 +289,19 @@ details:last-child .tree-children {
     flex: 0 0 6em;
 }
 
-.tree-status.queued {
+.queued {
     color: var(--yellow);
 }
 
-.tree-status.processing {
+.processing {
     color: var(--blue);
 }
 
-.tree-status.completed {
+.completed {
     color: var(--accent);
 }
 
-.tree-status.failed {
+.failed {
     color: var(--red);
 }
 

@@ -12,7 +12,7 @@ INPUT_DIR = PROJECT_DIR / "input"
 OUTPUT_DIR = PROJECT_DIR / "output"
 
 MODEL_NAME = "large-v3"
-LANGUAGE = "it"
+LANGUAGE = "en"
 VIDEO_EXTENSION = ".mp4"
 DEVICE = os.getenv("WHISPER_DEVICE", "cuda")
 COMPUTE_TYPE = os.getenv(

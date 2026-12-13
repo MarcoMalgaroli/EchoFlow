@@ -8,8 +8,9 @@ function showMessage(text, kind = "success") {
 }
 
 function renderTree(nodes, parent = treeContainer, prefix = "") {
+    let folderDuration = 0;
     nodes.forEach((node, index) => {
-        isLast = index === nodes.length - 1;
+        const isLast = index === nodes.length - 1;
         const branch = isLast ? "└── " : "├── ";
         const path = prefix ? `${prefix}/${node.name}` : node.name;
         if (node.type === "folder") {
@@ -25,7 +26,9 @@ function renderTree(nodes, parent = treeContainer, prefix = "") {
                         <path d="M129.5 464L179.5 304L558.9 304L508.9 464L129.5 464zM320.2 512L509 512C530 512 548.6 498.4 554.8 478.3L604.8 318.3C614.5 287.4 591.4 256 559 256L179.6 256C158.6 256 140 269.6 133.8 289.7L112.2 358.4L112.2 160C112.2 151.2 119.4 144 128.2 144L266.9 144C270.4 144 273.7 145.1 276.5 147.2L314.9 176C328.7 186.4 345.6 192 362.9 192L480.2 192C489 192 496.2 199.2 496.2 208L544.2 208C544.2 172.7 515.5 144 480.2 144L362.9 144C356 144 349.2 141.8 343.7 137.6L305.3 108.8C294.2 100.5 280.8 96 266.9 96L128.2 96C92.9 96 64.2 124.7 64.2 160L64.2 448C64.2 483.3 92.9 512 128.2 512L320.2 512z"/>
                     </svg>
                 </span>
-                <span>${node.name}</span>`;
+                <span>${node.name}</span>
+                <span class="tree-folder-duration"></span>`;
+            
             summary.addEventListener("click", (event) => {                
                 if (!event.ctrlKey && !event.altKey && !event.shiftKey) return;
 
@@ -53,7 +56,9 @@ function renderTree(nodes, parent = treeContainer, prefix = "") {
             details.append(summary);
             const children = document.createElement("div");
             children.className = "tree-children";
-            renderTree(node.children, children, path);
+            let subtreeDuration = renderTree(node.children, children, path);
+            folderDuration += subtreeDuration;
+            summary.querySelector(".tree-folder-duration").textContent = subtreeDuration ? formatDuration(subtreeDuration) : "";
             details.append(children);
             parent.append(details);
         } else {
@@ -73,11 +78,13 @@ function renderTree(nodes, parent = treeContainer, prefix = "") {
                     }
                 </span>
                 <span class="tree-file-name">${node.name}</span>
-                <span class="tree-file-duration">${node.duration_seconds ? `${new Date(node.duration_seconds * 1000).toISOString().substring(11, 19)}` : ""}</span>
+                <span class="tree-file-duration">${node.duration_seconds ? `${formatDuration(node.duration_seconds)}` : ""}</span>
                 <span class="tree-status ${node.status}">${node.status}</span>`;
             parent.append(label);
+            folderDuration += node.duration_seconds || 0;
         }
     });
+    return folderDuration;
 }
 
 async function loadTree() {
@@ -112,7 +119,7 @@ async function loadJobs() {
             <div class="list-group-item">
                 <div class="job-heading d-flex justify-content-between">
                     <span class="text-break">${job.path}</span>
-                    <span class="badge text-bg-${job.status === "failed" ? "danger" : "secondary"}">${job.status}</span>
+                    <span class="badge ${job.status}">${job.status}</span>
                 </div>
                 ${progressBar}
             </div>`;

@@ -1,6 +1,27 @@
 const treeContainer = document.querySelector("#transcription-tree");
 const title = document.querySelector("#file-title");
 const content = document.querySelector("#file-content");
+const panelActions = document.querySelector("#panel-actions");
+const copyToast = document.querySelector("#copy-toast");
+let copyToastTimeout;
+let copyToastHideTimeout;
+let currentFile = "";
+
+function showCopyToast(text, isError = false) {
+    copyToast.textContent = text;
+    copyToast.classList.toggle("error", isError);
+    copyToast.hidden = false;
+    copyToast.getBoundingClientRect();
+    copyToast.classList.add("show");
+    clearTimeout(copyToastTimeout);
+    clearTimeout(copyToastHideTimeout);
+    copyToastTimeout = setTimeout(() => {
+        copyToast.classList.remove("show");
+        copyToastHideTimeout = setTimeout(() => {
+            copyToast.hidden = true;
+        }, 250);
+    }, 2000);
+}
 
 function renderTree(nodes, parent = treeContainer) {
     nodes.forEach((node, index) => {
@@ -65,7 +86,42 @@ function renderTree(nodes, parent = treeContainer) {
 async function loadFile(path, element = null) {
     const response = await fetch(`/api/transcriptions/${path.split("/").map(encodeURIComponent).join("/")}`);
     title.textContent = path;
-    content.textContent = response.ok ? await response.text() : "Unable to load this transcription.";
+    if (response.ok) {
+        currentFile = await response.text();
+        content.textContent = currentFile;
+        panelActions.innerHTML = `
+            <span class="icon icon-btn" id="copy-btn"><svg viewBox="0 0 640 640"><path d="M480 400L288 400C279.2 400 272 392.8 272 384L272 128C272 119.2 279.2 112 288 112L421.5 112C425.7 112 429.8 113.7 432.8 116.7L491.3 175.2C494.3 178.2 496 182.3 496 186.5L496 384C496 392.8 488.8 400 480 400zM288 448L480 448C515.3 448 544 419.3 544 384L544 186.5C544 169.5 537.3 153.2 525.3 141.2L466.7 82.7C454.7 70.7 438.5 64 421.5 64L288 64C252.7 64 224 92.7 224 128L224 384C224 419.3 252.7 448 288 448zM160 192C124.7 192 96 220.7 96 256L96 512C96 547.3 124.7 576 160 576L352 576C387.3 576 416 547.3 416 512L416 496L368 496L368 512C368 520.8 360.8 528 352 528L160 528C151.2 528 144 520.8 144 512L144 256C144 247.2 151.2 240 160 240L176 240L176 192L160 192z"/></svg></span>
+            <span class="icon icon-btn" id="toggle-timestamp-btn"><svg viewBox="0 0 640 640"><path d="M528 320C528 434.9 434.9 528 320 528C205.1 528 112 434.9 112 320C112 205.1 205.1 112 320 112C434.9 112 528 205.1 528 320zM64 320C64 461.4 178.6 576 320 576C461.4 576 576 461.4 576 320C576 178.6 461.4 64 320 64C178.6 64 64 178.6 64 320zM296 184L296 320C296 328 300 335.5 306.7 340L402.7 404C413.7 411.4 428.6 408.4 436 397.3C443.4 386.2 440.4 371.4 429.3 364L344 307.2L344 184C344 170.7 333.3 160 320 160C306.7 160 296 170.7 296 184z"/></svg></span>
+        `;
+        document.getElementById("copy-btn").addEventListener("click", async () => {
+            try {
+                await navigator.clipboard.writeText(content.textContent);
+                showCopyToast("Text has been copied to clipboard.");
+            } catch {
+                showCopyToast("Could not copy text to clipboard.", true);
+            }
+        });
+        
+        const toggleTimestampBtn = document.getElementById("toggle-timestamp-btn");
+        toggleTimestampBtn.addEventListener("click", () => {
+            if (currentFile === "") return;            
+
+            if (toggleTimestampBtn.dataset.hideTimestamps === "true") {
+                toggleTimestampBtn.dataset.hideTimestamps = "false";
+                content.textContent = currentFile;
+            } else {
+                toggleTimestampBtn.dataset.hideTimestamps = "true";
+                const lines = currentFile.split("\n");
+                const timestampRegex = /\[\d{2}:\d{2}:\d{2}\.\d{2}\ - \d{2}:\d{2}:\d{2}\.\d{2}\]/;
+                const filteredLines = lines.map(line => line.replace(timestampRegex, "")).map(line => line.trim()).filter(line => line.length > 0);
+                content.textContent = filteredLines.join("\n");
+            }
+        });
+    } else {
+        currentFile = "";
+        content.textContent = "Unable to load this transcription.";
+    }
+
     document.querySelectorAll(".tree-file.active").forEach((el) => el.classList.remove("active"));
     if (element) {
         element.classList.add("active");

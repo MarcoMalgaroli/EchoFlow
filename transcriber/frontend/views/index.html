@@ -38,7 +38,14 @@
                 </span>
             </div>
             <div class="panel-body">
-                <div id="folder-tree" class="tree" aria-label="Video folder tree"></div>
+                <div id="folder-tree" class="tree" aria-label="Video folder tree">
+                    <!-- loader -->
+                    <div class="loader" role="status" aria-label="Loading video tree">
+                        <svg aria-hidden="true" focusable="false" viewBox="0 0 50 50">
+                            <circle class="loader-path" cx="25" cy="25" r="20" fill="none" stroke-width="5"></circle>
+                        </svg>
+                    </div>
+                </div>
             </div>
         </div>
         <section class="queue-section">

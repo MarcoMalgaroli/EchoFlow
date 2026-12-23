@@ -88,11 +88,16 @@ function renderTree(nodes, parent = treeContainer, prefix = "") {
 }
 
 async function loadTree() {
-    const response = await fetch("/api/tree");
-    if (!response.ok) throw new Error("Unable to load videos.");
+    try {
+        const response = await fetch("/api/tree");
+        if (!response.ok) throw new Error("Unable to load videos.");
 
-    treeContainer.replaceChildren();
-    renderTree(await response.json());
+        const nodes = await response.json();
+        treeContainer.replaceChildren();
+        renderTree(nodes);
+    } finally {
+        treeContainer.querySelector(".loader")?.remove();
+    }
 }
 
 async function loadJobs() {

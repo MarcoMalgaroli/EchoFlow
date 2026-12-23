@@ -148,8 +148,50 @@ h1 {
     font-size: .80em;
 }
 
+#panel-actions {
+    width: 20%;
+    font-size: 1em;
+}
+
+.icon-btn {
+    cursor: pointer;
+}
+
+#toggle-timestamp-btn[data-hide-timestamps="true"] {
+    opacity: 0.25;
+}
+
+#toggle-timestamp-btn[data-hide-timestamps="false"] {
+    opacity: 1;
+}
+
 .panel-body {
     padding: .75rem;
+}
+
+.loader {
+    align-items: center;
+    display: flex;
+    justify-content: center;
+    min-height: 100px;
+}
+
+.loader svg {
+    animation: loader-spin 1s linear infinite;
+    height: 2.5rem;
+    width: 2.5rem;
+}
+
+.loader-path {
+    stroke: var(--accent);
+    stroke-dasharray: 90 126;
+    stroke-linecap: round;
+}
+
+@keyframes loader-spin {
+    to {
+        transform: rotate(360deg);
+    }
 }
 
 .tree {
@@ -402,6 +444,34 @@ h1 {
 .alert-danger {
     border-color: #843e4c;
     color: #ff9aa8;
+}
+
+.copy-toast {
+    background: var(--accent);
+    border-radius: 999px;
+    color: #07120f;
+    font-size: .875rem;
+    font-weight: 600;
+    left: 50%;
+    line-height: 1.25;
+    max-width: calc(100vw - 2rem);
+    opacity: 0;
+    padding: .55rem .85rem;
+    position: fixed;
+    text-align: center;
+    top: 7rem;
+    transform: translate(-50%, calc(-100% - 1rem));
+    transition: opacity .25s ease, transform .25s ease;
+    z-index: -10;
+}
+
+.copy-toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+}
+
+.copy-toast.error {
+    background: var(--red);
 }
 
 #transcription-tree {
